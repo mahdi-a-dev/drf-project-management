@@ -33,14 +33,18 @@ class TaskListAPIView(ListAPIView):
         user = self.request.user
 
         return Task.objects.filter(
-            project__members__user_id=user.pk, assigned_to=user.pk
+            assigned_to_id=user.pk
+        ).filter(
+            Q(project__workspace__owner_id=user.pk)
+            | Q(project__owner_id=user.pk)
+            | Q(project__members__user_id=user.pk)
         ).select_related(
             "project",
             "project__workspace",
             "project__owner",
             "created_by",
             "assigned_to",
-        )
+        ).distinct()
 
 
 class ProjectTaskListCreateAPIView(ListCreateAPIView):
@@ -82,7 +86,7 @@ class TaskDetailAPIView(RetrieveUpdateAPIView):
         return Task.objects.filter(
             Q(project__workspace__owner_id=user.pk)
             | Q(project__owner_id=user.pk)
-            | Q(project__members__user_id=user.pk, assigned_to_id=user.pk)
+            | Q(project__members__user_id=user.pk)
         ).select_related(
             "project",
             "project__workspace",
