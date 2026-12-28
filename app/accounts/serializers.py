@@ -17,7 +17,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             "email": {"required": False},
             "first_name": {"required": False},
             "last_name": {"required": False},
-            "password": {"write_only": True, "trim_whitespace": True},
+            "password": {"write_only": True, "trim_whitespace": False},
         }
         read_only_fields = ["id"]
 
@@ -59,9 +59,9 @@ class ChangePasswordSerializer(serializers.Serializer):
     User Change Password Serializer.
     """
 
-    old_password = serializers.CharField(write_only=True, trim_whitespace=True)
-    new_password = serializers.CharField(write_only=True, trim_whitespace=True)
-    confirm_password = serializers.CharField(write_only=True, trim_whitespace=True)
+    old_password = serializers.CharField(write_only=True, trim_whitespace=False)
+    new_password = serializers.CharField(write_only=True, trim_whitespace=False)
+    confirm_password = serializers.CharField(write_only=True, trim_whitespace=False)
 
     def validate(self, attrs):
         """

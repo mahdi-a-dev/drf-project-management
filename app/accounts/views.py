@@ -19,7 +19,6 @@ class RegisterAPIView(APIView):
 
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
-        RegisterSerializer()
 
         if serializer.is_valid():
             user = serializer.save()
