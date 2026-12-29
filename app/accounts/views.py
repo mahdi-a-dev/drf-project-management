@@ -1,7 +1,7 @@
 from rest_framework import status
+from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from accounts.serializers import (
     ChangePasswordSerializer,
@@ -10,73 +10,64 @@ from accounts.serializers import (
 )
 
 
-class RegisterAPIView(APIView):
-    """
-    User Registration API View.
-    """
-
+class RegisterAPIView(GenericAPIView):
+    """User registration view"""
+    serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
 
-    def post(self, request):
-        serializer = RegisterSerializer(data=request.data)
-
-        if serializer.is_valid():
-            user = serializer.save()
-
-            return Response(
-                {
-                    "detail": "Registration successful.",
-                    "user": {"id": user.id, "username": user.username},
-                },
-                status=status.HTTP_201_CREATED,
-            )
-
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-class UserDetailAPIView(APIView):
-    """
-    User Detail API View.
-    """
-
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-        """
-        Get User Detail.
-        """
-        serializer = UserDetailSerializer(request.user)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def patch(self, request):
-        """
-        Update User Detail.
-        """
-        serializer = UserDetailSerializer(request.user, data=request.data, partial=True)
-
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_200_OK)
-
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-class ChangePasswordAPIView(APIView):
-    """
-    User Change Password API View.
-    """
-
-    permission_classes = [IsAuthenticated]
-
-    def post(self, request):
-        serializer = ChangePasswordSerializer(
-            context={"request": request}, data=request.data
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(
+            data=request.data
         )
 
-        if serializer.is_valid():
-            serializer.save()
-            return Response(
-                {"detail": "password changed successfully."}, status=status.HTTP_200_OK
-            )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
 
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED
+        )
+
+
+class UserDetailAPIView(GenericAPIView):
+    """User detail view"""
+    serializer_class = UserDetailSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, *args, **kwargs):
+        serializer = self.get_serializer(
+            request.user
+        )
+
+        return Response(serializer.data)
+
+    def patch(self, request, *args, **kwargs):
+        serializer = self.get_serializer(
+            request.user,
+            data=request.data,
+            partial=True
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(serializer.data)
+
+
+class ChangePasswordAPIView(GenericAPIView):
+    """User password change view"""
+    serializer_class = ChangePasswordSerializer
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(
+            instance=request.user,
+            data=request.data
+        )
+
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {"detail": "Password changed successfully."},
+            status=status.HTTP_200_OK
+        )
