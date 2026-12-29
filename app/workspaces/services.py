@@ -35,13 +35,13 @@ def remove_workspace_member(workspace_id, member_id):
     project_ids = ProjectMember.objects.filter(
         project__workspace_id=workspace_id,
         user_id=user_id,
-    ).values_list("project_id", flat=True)
+    ).values_list("project_id", "pk")
 
     # Remove membership from every project
-    for project_id in project_ids:
+    for project_id, member_id in project_ids:
         remove_project_member(
             project_id=project_id,
-            user_id=user_id,
+            member_id=member_id,
         )
 
     # Finally remove workspace membership

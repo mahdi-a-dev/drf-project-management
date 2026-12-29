@@ -12,6 +12,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from common.factories.tasks_factories import create_test_task
 from projects.models import ProjectMember
 
 User = get_user_model()
@@ -88,6 +89,21 @@ class TestProjectMemberDetailView(APITestCase):
             response.status_code, status.HTTP_204_NO_CONTENT, response.data
         )
         self.assertFalse(
+            ProjectMember.objects.filter(pk=self.project_member.pk).exists()
+        )
+
+    def test_delete_project_member_as_owner_when_member_have_active_task(self):
+        """Workspace owner removes a project member."""
+
+        create_test_task(self.project, self.workspace_owner, self.member)
+
+        self.client.force_authenticate(user=self.workspace_owner)
+        response = self.client.delete(self.url)
+
+        self.assertEqual(
+            response.status_code, status.HTTP_400_BAD_REQUEST, response.data
+        )
+        self.assertTrue(
             ProjectMember.objects.filter(pk=self.project_member.pk).exists()
         )
 

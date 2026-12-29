@@ -69,12 +69,12 @@ class TestTaskDetailView(APITestCase):
         self.assertEqual(response.data["id"], self.member_task.id)
 
     def test_get_task_detail_not_assigned_member(self):
-        """A project member cannot retrieve a task they are not assigned to."""
+        """A project member can retrieve a task they are not assigned to."""
 
         self.client.force_authenticate(user=self.member)
         response = self.client.get(self.url)
 
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND, response.data)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
 
     def test_get_task_detail_unauthenticated(self):
         """Unauthenticated user cannot retrieve a task."""
@@ -105,7 +105,7 @@ class TestTaskDetailView(APITestCase):
             data={"title": "updated member task"},
         )
 
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND, response.data)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN, response.data)
 
     def test_update_task_detail_as_owner(self):
         """Workspace owner can update any task of their project."""

@@ -12,13 +12,15 @@ ACTIVE_TASK_STATUSES = [
 ]
 
 @transaction.atomic
-def remove_project_member(project_id, user_id):
+def remove_project_member(project_id, member_id):
     """Remove the project member if member has not active tasks."""
 
     membership = ProjectMember.objects.select_for_update().get(
         project_id=project_id,
-        user_id=user_id,
+        pk=member_id,
     )
+
+    user_id = membership.user_id
 
     active_tasks = Task.objects.filter(
         project_id=project_id,

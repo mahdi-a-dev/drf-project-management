@@ -18,6 +18,9 @@ from projects.serializers import (
     ProjectListCreateSerializer,
     ProjectMemberSerializer,
 )
+from projects.services import remove_project_member
+from django.core.exceptions import ValidationError as DjangoValidationError
+from rest_framework.exceptions import ValidationError as DRFValidationError
 
 
 class ProjectListAPIView(ListAPIView):
@@ -92,3 +95,18 @@ class ProjectMemberDetailAPIView(RetrieveDestroyAPIView):
         return ProjectMember.objects.filter(
             project_id=self.kwargs.get("project_id")
         ).select_related("project", "user")
+
+    def perform_destroy(self, instance):
+        """
+        Removing a project when it has no active tasks.
+        """
+        try:
+            remove_project_member(
+                project_id=instance.project_id,
+                member_id=instance.pk,
+            )
+
+        except DjangoValidationError as exc:
+            raise DRFValidationError({
+                "detail": str(exc)
+            })

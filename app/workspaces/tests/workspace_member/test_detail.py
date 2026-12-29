@@ -9,6 +9,8 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from common.factories.projects_factories import create_test_project, create_test_project_member
+from projects.models import ProjectMember
 from workspaces.models import WorkspaceMember
 
 User = get_user_model()
@@ -98,6 +100,43 @@ class TestWorkspaceMemberDetailView(APITestCase):
             response.status_code, status.HTTP_204_NO_CONTENT, response.data
         )
         self.assertFalse(
+            WorkspaceMember.objects.filter(pk=self.workspace_member.pk).exists()
+        )
+
+    def test_delete_member_workspace_will_also_delete_their_membership_in_projects(self):
+        """Removing a member from the workspace will also remove their membership in projects."""
+
+        project = create_test_project(self.workspace, self.workspace_owner)
+        project_member = create_test_project_member(project, self.user)
+
+        self.client.force_authenticate(user=self.workspace_owner)
+        response = self.client.delete(self.url)
+
+        self.assertEqual(
+            response.status_code, status.HTTP_204_NO_CONTENT, response.data
+        )
+        self.assertFalse(
+            WorkspaceMember.objects.filter(pk=self.workspace_member.pk).exists()
+        )
+        self.assertFalse(
+            ProjectMember.objects.filter(pk=project_member.pk).exists()
+        )
+
+    def test_delete_member_workspace_fails_when_member_is_owner_of_a_project(self):
+        """Removing a member from a workspace will fail if that member is the owner of a project."""
+
+        self.workspace_member.role = "admin"
+        self.workspace_member.save(update_fields=["role"])
+
+        project = create_test_project(self.workspace, self.user)
+
+        self.client.force_authenticate(user=self.workspace_owner)
+        response = self.client.delete(self.url)
+
+        self.assertEqual(
+            response.status_code, status.HTTP_400_BAD_REQUEST, response.data
+        )
+        self.assertTrue(
             WorkspaceMember.objects.filter(pk=self.workspace_member.pk).exists()
         )
 
