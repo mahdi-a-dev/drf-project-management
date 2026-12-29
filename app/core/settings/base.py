@@ -38,9 +38,14 @@ INSTALLED_APPS = [
     "workspaces.apps.WorkspacesConfig",
     "projects.apps.ProjectsConfig",
     "tasks.apps.TasksConfig",
+
+    "drf_spectacular",
+    "drf_spectacular_sidecar",
+
     "rest_framework",
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
+
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -146,7 +151,7 @@ MAILERS = {
     },
 }
 
-
+# rest framework
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
@@ -159,11 +164,28 @@ REST_FRAMEWORK = {
         "anon": "5/minute",
         "user": "10/minute",
     },
+    "DEFAULT_SCHEMA_CLASS": (
+        "drf_spectacular.openapi.AutoSchema"
+    ),
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
 }
 
+# jwt setting
 SIMPLE_JWT = {
     "SIGNING_KEY": config("SECRET_KEY"),
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+}
+
+# drf spectacular
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Project Management API",
+    "DESCRIPTION": """
+    REST API for managing workspaces,
+    projects, members and tasks.
+    """,
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+
+    "REDOC_DIST": "SIDECAR",
 }
