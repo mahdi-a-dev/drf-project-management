@@ -1,4 +1,6 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
+from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from rest_framework.permissions import IsAuthenticated
 
@@ -6,8 +8,6 @@ from workspaces.models import Workspace, WorkspaceMember
 from workspaces.permissions import CanAccessWorkspaceMember, IsWorkspaceOwnerOrMember
 from workspaces.serializers import WorkspaceMemberSerializer, WorkspaceSerializer
 from workspaces.services import remove_workspace_member
-from django.core.exceptions import ValidationError as DjangoValidationError
-from rest_framework.exceptions import ValidationError as DRFValidationError
 
 
 class WorkspaceListCreateAPIView(ListCreateAPIView):
@@ -86,6 +86,4 @@ class WorkspaceMemberDetailAPIView(RetrieveUpdateDestroyAPIView):
             )
 
         except DjangoValidationError as exc:
-            raise DRFValidationError({
-                "detail": str(exc)
-            })
+            raise DRFValidationError({"detail": str(exc)})

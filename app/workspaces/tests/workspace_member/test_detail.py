@@ -4,13 +4,16 @@ from common.factories import (
 from common.factories import (
     workspaces_factories as wf,
 )
+from common.factories.projects_factories import (
+    create_test_project,
+    create_test_project_member,
+)
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from projects.models import ProjectMember
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from common.factories.projects_factories import create_test_project, create_test_project_member
-from projects.models import ProjectMember
 from workspaces.models import WorkspaceMember
 
 User = get_user_model()
@@ -103,7 +106,9 @@ class TestWorkspaceMemberDetailView(APITestCase):
             WorkspaceMember.objects.filter(pk=self.workspace_member.pk).exists()
         )
 
-    def test_delete_member_workspace_will_also_delete_their_membership_in_projects(self):
+    def test_delete_member_workspace_will_also_delete_their_membership_in_projects(
+        self,
+    ):
         """Removing a member from the workspace will also remove their membership in projects."""
 
         project = create_test_project(self.workspace, self.workspace_owner)
@@ -118,9 +123,7 @@ class TestWorkspaceMemberDetailView(APITestCase):
         self.assertFalse(
             WorkspaceMember.objects.filter(pk=self.workspace_member.pk).exists()
         )
-        self.assertFalse(
-            ProjectMember.objects.filter(pk=project_member.pk).exists()
-        )
+        self.assertFalse(ProjectMember.objects.filter(pk=project_member.pk).exists())
 
     def test_delete_member_workspace_fails_when_member_is_owner_of_a_project(self):
         """Removing a member from a workspace will fail if that member is the owner of a project."""

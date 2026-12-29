@@ -38,14 +38,11 @@ INSTALLED_APPS = [
     "workspaces.apps.WorkspacesConfig",
     "projects.apps.ProjectsConfig",
     "tasks.apps.TasksConfig",
-
     "drf_spectacular",
     "drf_spectacular_sidecar",
-
     "rest_framework",
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
-
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -164,9 +161,7 @@ REST_FRAMEWORK = {
         "anon": "5/minute",
         "user": "10/minute",
     },
-    "DEFAULT_SCHEMA_CLASS": (
-        "drf_spectacular.openapi.AutoSchema"
-    ),
+    "DEFAULT_SCHEMA_CLASS": ("drf_spectacular.openapi.AutoSchema"),
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
 }
 
@@ -186,6 +181,5 @@ SPECTACULAR_SETTINGS = {
     """,
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
-
     "REDOC_DIST": "SIDECAR",
 }

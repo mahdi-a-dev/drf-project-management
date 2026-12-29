@@ -1,15 +1,15 @@
-from django.db import transaction
 from django.core.exceptions import ValidationError
-
-from projects.models import ProjectMember
+from django.db import transaction
 from tasks.models import Task
 
+from projects.models import ProjectMember
 
 ACTIVE_TASK_STATUSES = [
     "todo",
     "in_progress",
     "blocked",
 ]
+
 
 @transaction.atomic
 def remove_project_member(project_id, member_id):
@@ -29,8 +29,6 @@ def remove_project_member(project_id, member_id):
     )
 
     if active_tasks.exists():
-        raise ValidationError(
-            "User has active tasks in this project."
-        )
+        raise ValidationError("User has active tasks in this project.")
 
     membership.delete()

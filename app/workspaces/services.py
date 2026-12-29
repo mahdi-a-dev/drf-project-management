@@ -1,9 +1,10 @@
-from django.db import transaction
-
-from projects.services import remove_project_member
-from workspaces.models import WorkspaceMember
-from projects.models import Project, ProjectMember
 from django.core.exceptions import ValidationError
+from django.db import transaction
+from projects.models import Project, ProjectMember
+from projects.services import remove_project_member
+
+from workspaces.models import WorkspaceMember
+
 
 @transaction.atomic
 def remove_workspace_member(workspace_id, member_id):
@@ -11,8 +12,7 @@ def remove_workspace_member(workspace_id, member_id):
     Remove membership of workspaces projects after removing workspace member.
     """
     membership = (
-        WorkspaceMember.objects
-        .select_for_update()
+        WorkspaceMember.objects.select_for_update()
         .select_related("user")
         .get(
             pk=member_id,
@@ -27,9 +27,7 @@ def remove_workspace_member(workspace_id, member_id):
         workspace_id=workspace_id,
         owner_id=user_id,
     ).exists():
-        raise ValidationError(
-            "Transfer project ownership before removing this member."
-        )
+        raise ValidationError("Transfer project ownership before removing this member.")
 
     # Find all project memberships
     project_ids = ProjectMember.objects.filter(

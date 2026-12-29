@@ -7,12 +7,12 @@ from common.factories import (
 from common.factories import (
     workspaces_factories as wf,
 )
+from common.factories.tasks_factories import create_test_task
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from common.factories.tasks_factories import create_test_task
 from projects.models import ProjectMember
 
 User = get_user_model()

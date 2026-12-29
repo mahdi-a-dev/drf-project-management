@@ -1,4 +1,6 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models.query_utils import Q
+from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.generics import (
     ListAPIView,
     ListCreateAPIView,
@@ -19,8 +21,6 @@ from projects.serializers import (
     ProjectMemberSerializer,
 )
 from projects.services import remove_project_member
-from django.core.exceptions import ValidationError as DjangoValidationError
-from rest_framework.exceptions import ValidationError as DRFValidationError
 
 
 class ProjectListAPIView(ListAPIView):
@@ -107,6 +107,4 @@ class ProjectMemberDetailAPIView(RetrieveDestroyAPIView):
             )
 
         except DjangoValidationError as exc:
-            raise DRFValidationError({
-                "detail": str(exc)
-            })
+            raise DRFValidationError({"detail": str(exc)})
